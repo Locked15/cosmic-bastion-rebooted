@@ -27,6 +27,7 @@ describe('settingsStore', () => {
             volume: 20,
             music: 40,
             crewScenes: true,
+            adultContent: false,
         })
     })
 })

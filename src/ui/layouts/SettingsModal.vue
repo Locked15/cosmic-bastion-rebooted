@@ -21,7 +21,13 @@
         get: () => (settings.value.crewScenes ? 'on' : 'off'),
         set: (value: 'on' | 'off') => (settings.value.crewScenes = value === 'on'),
     })
+    // Explicit 18+ scenes: only offered when the profile accepted them at registration.
+    const adultContent = computed({
+        get: () => (settings.value.adultContent ? 'on' : 'off'),
+        set: (value: 'on' | 'off') => (settings.value.adultContent = value === 'on'),
+    })
     const profiles = useProfileStore()
+    const adultAvailable = computed(() => profiles.activeAdultContent)
 </script>
 
 <template>
@@ -49,6 +55,16 @@
             <p class="settings-modal__hint settings-modal__story">
                 Разговоры между миссиями необязательны: любую сцену можно пропустить.
             </p>
+            <template v-if="adultAvailable">
+                <OptionGroup
+                    v-model="adultContent"
+                    label="ОТКРОВЕННЫЙ КОНТЕНТ (18+):"
+                    :options="toggleOptions"
+                />
+                <p class="settings-modal__hint settings-modal__story">
+                    ⚠ ВКЛ: сцены содержат откровенные описания сексуального характера.
+                </p>
+            </template>
             <div class="modal__footer">
                 <AppButton variant="secondary" @click="settingsStore.reset()">
                     СБРОСИТЬ НАСТРОЙКИ

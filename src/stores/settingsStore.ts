@@ -15,6 +15,10 @@ export const useSettingsStore = defineStore('settings', () => {
         music: saved.music ?? DEFAULT_SETTINGS.music,
         crewScenes:
             typeof saved.crewScenes === 'boolean' ? saved.crewScenes : DEFAULT_SETTINGS.crewScenes,
+        adultContent:
+            typeof saved.adultContent === 'boolean'
+                ? saved.adultContent
+                : DEFAULT_SETTINGS.adultContent,
     })
 
     watch(settings, (value) => storage.write(SETTINGS_KEY, value), { deep: true })

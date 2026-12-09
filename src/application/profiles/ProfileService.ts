@@ -26,6 +26,8 @@ export interface ProfileSummary {
     active: boolean
     difficulty: DifficultyId
     romance: boolean
+    // Explicit 18+ scenes accepted at registration (implies romance).
+    adultContent: boolean
 }
 
 export interface ProfileServiceOptions {
@@ -115,6 +117,7 @@ export class ProfileService {
                 active: profile.id === this.activeId,
                 difficulty: rankOf(profile),
                 romance: profile.romance === true,
+                adultContent: profile.romance === true && profile.adultContent === true,
             }
         })
     }
@@ -141,10 +144,17 @@ export class ProfileService {
         return this.active?.romance === true
     }
 
+    // Whether the active officer accepted explicit 18+ scenes at registration. It is only ever
+    // true when romance is accepted too; it gates the explicit scene variants.
+    get adultContent(): boolean {
+        return this.active?.romance === true && this.active?.adultContent === true
+    }
+
     async create(
         rawName: string,
         difficulty: DifficultyId = DEFAULT_DIFFICULTY,
         romance = false,
+        adultContent = false,
     ): Promise<CommandResult> {
         const name = rawName.trim().replace(/\s+/g, ' ')
         if (!name) return { ok: false, error: 'Введите имя офицера' }
@@ -163,6 +173,8 @@ export class ProfileService {
             lastPlayedAt: now,
             difficulty,
             romance,
+            // Explicit content is only recorded when romance was accepted with it.
+            adultContent: romance && adultContent,
         }
         const imported = this.profiles.length === 0 ? this.legacyProfileSaves() : {}
         await this.repository.putProfile(profile)

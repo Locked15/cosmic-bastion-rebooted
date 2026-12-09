@@ -271,13 +271,21 @@ describe('crew scenes in the wardroom', () => {
         const campaign = useCampaignStore()
         for (const id of ['level_0', 'level_1', 'level_2']) campaign.completeLevel(id, 1)
         const { page } = await mountAt('/wardroom')
-        expect(campaign.pendingScenes.map((scene) => scene.speakerId)).toEqual(['hale', 'kirch'])
+        // After level_0: hale_drill; after level_1: diana_first_meeting (chen_notebooks needs
+        // engineer_saved); after level_2: kirch_count.
+        expect(campaign.pendingScenes.map((scene) => scene.speakerId)).toEqual([
+            'hale',
+            'kirch',
+            'diana',
+        ])
         await page.find('.crew-deck__room--wardroom').trigger('click')
         expect(page.find('.scene-screen__speaker').text()).toBe('Командор Маркус Хейл')
         await button(page, 'ПРОПУСТИТЬ')!.trigger('click')
         expect(page.find('.scene-screen__speaker').text()).toBe('Лейтенант Ода Кирх')
+        await button(page, 'ПРОПУСТИТЬ')!.trigger('click')
+        expect(page.find('.scene-screen__speaker').text()).toBe('Пилот Диана Корвин')
         await button(page, 'ПОЗЖЕ')!.trigger('click')
-        expect(campaign.pendingScenes.map((scene) => scene.speakerId)).toEqual(['kirch'])
+        expect(campaign.pendingScenes.map((scene) => scene.speakerId)).toEqual(['diana'])
     })
 
     it('stays quiet when crew scenes are turned off', async () => {

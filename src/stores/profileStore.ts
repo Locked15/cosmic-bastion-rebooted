@@ -29,6 +29,8 @@ export const useProfileStore = defineStore('profiles', () => {
     const briefing = ref<string | null>(null)
     const activeName = ref<string | null>(null)
     const activeRank = ref<RankView>(rankView(DEFAULT_DIFFICULTY))
+    // Whether the active officer accepted explicit 18+ scenes at registration.
+    const activeAdultContent = ref(false)
     // Ranks offered at registration, from the most forgiving to the hardest.
     const ranks: RankView[] = DIFFICULTY_IDS.map(rankView)
     const canCreate = ref(false)
@@ -49,6 +51,7 @@ export const useProfileStore = defineStore('profiles', () => {
         briefing.value = service.briefing()
         activeName.value = service.active?.name ?? null
         activeRank.value = rankView(service.difficulty)
+        activeAdultContent.value = service.adultContent
         canCreate.value = service.canCreate
         hasLegacySaves.value = service.hasLegacySaves
         if (required.value) dialogOpen.value = true
@@ -80,8 +83,9 @@ export const useProfileStore = defineStore('profiles', () => {
         name: string,
         difficulty: DifficultyId = DEFAULT_DIFFICULTY,
         romance = false,
+        adultContent = false,
     ): Promise<boolean> {
-        const created = await run(() => service.create(name, difficulty, romance))
+        const created = await run(() => service.create(name, difficulty, romance, adultContent))
         if (created) {
             switched()
             dialogOpen.value = false
@@ -133,6 +137,7 @@ export const useProfileStore = defineStore('profiles', () => {
         briefing,
         activeName,
         activeRank,
+        activeAdultContent,
         ranks,
         defaultRank: DEFAULT_DIFFICULTY,
         canCreate,

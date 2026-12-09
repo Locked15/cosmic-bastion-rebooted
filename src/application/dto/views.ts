@@ -241,6 +241,8 @@ export interface Settings {
     music: number
     // Character scenes between missions on the ship map; off hides them all.
     crewScenes: boolean
+    // Explicit 18+ scene variants; only offered when the profile accepted them at registration.
+    adultContent: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -248,4 +250,5 @@ export const DEFAULT_SETTINGS: Settings = {
     volume: 50,
     music: 40,
     crewScenes: true,
+    adultContent: false,
 }

@@ -74,6 +74,9 @@ export interface CampaignOptions {
     // Whether romance is available: the profile's answer at registration (off by default
     // there); without the option it is on, for tests and tools.
     romance?: () => boolean
+    // Whether explicit 18+ scenes are available: the profile's answer at registration and the
+    // setting; without the option it is off.
+    adultContent?: () => boolean
 }
 
 function sceneView(scene: StoryScene): SceneView {
@@ -264,7 +267,9 @@ export class CampaignService {
     // Plays a choice of an available scene; returns the character's reply, or null.
     chooseScene(sceneId: string, choice: number): string | null {
         const scene = this.findScene(sceneId)
-        const result = scene ? playScene(scene, choice, this.campaign.flags) : null
+        const result = scene
+            ? playScene(scene, choice, this.campaign.flags, this.adultContent)
+            : null
         if (result) this.save()
         return result?.reply ?? null
     }
@@ -351,12 +356,17 @@ export class CampaignService {
         return this.options.romance?.() ?? true
     }
 
+    private get adultContent(): boolean {
+        return this.romance && (this.options.adultContent?.() ?? false)
+    }
+
     private get sceneProgress(): SceneProgress {
         return {
             flags: this.campaign.flags,
             completedLevels: this.campaign.completedLevels,
             difficultyRecords: this.difficultyRecords,
             romance: this.romance,
+            adultContent: this.adultContent,
         }
     }
 

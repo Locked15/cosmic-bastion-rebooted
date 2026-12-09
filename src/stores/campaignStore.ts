@@ -19,9 +19,11 @@ export const useCampaignStore = defineStore('campaign', () => {
     const { storage, profiles } = useServices()
     const settingsStore = useSettingsStore()
     // Romance needs the officer's consent at registration and the scenes it is built in.
+    // Explicit 18+ scenes need that consent plus the setting.
     const createService = () =>
         new CampaignService(storage, {
             romance: () => settingsStore.settings.crewScenes && profiles.romance,
+            adultContent: () => settingsStore.settings.adultContent,
         })
     let service = createService()
     const checkpoints = new CheckpointService(storage)

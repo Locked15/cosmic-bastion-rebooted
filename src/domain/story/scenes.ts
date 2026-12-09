@@ -41,10 +41,16 @@ const sceneChoiceSchema = v.strictObject({
     text,
     // A romantic line: hidden when the player turned romance off in the settings.
     romantic: v.optional(v.boolean(), false),
+    // An explicit 18+ line: hidden unless the profile accepted explicit content at
+    // registration and the setting is on. Always implies `romantic`.
+    adult: v.optional(v.boolean(), false),
     // Hidden unless these hold (an intimate line needs some affection first).
     when: v.optional(v.array(storyConditionSchema), []),
     // What the character answers.
     reply: text,
+    // Explicit 18+ paragraphs shown after the choice when explicit content is on; the plain
+    // `reply` is shown instead when it is off.
+    explicit: v.optional(v.array(text), []),
     effects: v.optional(v.array(sceneEffectSchema), []),
 })
 
@@ -79,6 +85,20 @@ const sceneSchema = v.pipe(
                     !choice.when.some((c) => 'kind' in c && c.kind === 'affection'),
             ),
         'A choice that needs affection is romantic',
+    ),
+    v.check((scene) =>
+        scene.choices.every(
+            (choice) => !choice.adult || choice.romantic,
+            'An explicit choice is romantic',
+        ),
+    ),
+    v.check((scene) =>
+        scene.choices.every(
+            (choice) =>
+                !choice.explicit?.length ||
+                (choice.adult && choice.romantic && choice.reply.trim().length > 0),
+            'Explicit paragraphs need an adult romantic choice with a plain reply fallback',
+        ),
     ),
 )
 export type SceneDefinition = v.InferOutput<typeof sceneSchema>
@@ -136,11 +156,13 @@ export interface StoryScene {
     speaker: string
     place: string
     lines: string[]
-    choices: { text: string; reply: string; effects: SceneEffect[] }[]
+    choices: { text: string; reply: string; explicit?: string[]; effects: SceneEffect[] }[]
 }
 
 export interface SceneProgress extends ConditionContext {
     completedLevels: readonly string[]
+    // The officer accepted explicit 18+ scenes at registration and the setting is on.
+    adultContent?: boolean
 }
 
 function seen(flags: Readonly<StoryFlags>, id: string): boolean {
@@ -158,9 +180,16 @@ function playable(scene: SceneDefinition, progress: SceneProgress): StoryScene {
             .filter(
                 (choice) =>
                     (!choice.romantic || (progress.romance ?? true)) &&
+                    // Explicit choices need the officer's consent and the setting.
+                    (!choice.adult || (progress.adultContent === true && choice.romantic)) &&
                     conditionsHold(progress, choice.when),
             )
-            .map(({ text, reply, effects }) => ({ text, reply, effects })),
+            .map(({ text, reply, explicit, effects }) => ({
+                text,
+                reply,
+                explicit: explicit?.length ? explicit : undefined,
+                effects,
+            })),
     }
 }
 
@@ -215,11 +244,13 @@ export function commitmentScene(flags: Readonly<StoryFlags>): StoryScene {
 }
 
 // Applies the choice and marks the scene as played. Returns the reply, or null if the scene
-// or choice is not available (already played, wrong index).
+// or choice is not available (already played, wrong index). With explicit content on, the
+// explicit paragraphs replace the plain reply.
 export function playScene(
     scene: StoryScene,
     choiceIndex: number,
     flags: StoryFlags,
+    adultContent = false,
 ): { reply: string } | null {
     const choice = scene.choices[choiceIndex]
     if (!choice) return null
@@ -228,7 +259,9 @@ export function playScene(
         else applyRelationship(flags, effect)
     }
     flags[sceneFlag(scene.id)] = 1
-    return { reply: choice.reply }
+    const reply =
+        adultContent && choice.explicit?.length ? choice.explicit.join('\n\n') : choice.reply
+    return { reply }
 }
 
 // Every scene is optional: skipping marks it as played without any effect. Skipping the

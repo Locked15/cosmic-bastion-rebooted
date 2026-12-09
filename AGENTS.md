@@ -16,6 +16,10 @@ A tower-defense / visual-novel hybrid. It is a Vue 3 + Vite + TypeScript single-
 
 Music files (`public/audio/music/*.webm`) are stored in **Git LFS**: run `git lfs install` once before cloning, or `git lfs pull` in an existing clone. Without it the files are LFS pointers and the game stays silent.
 
+## Web search
+
+When you need to search the web, use **jina.ai** (e.g. `https://s.jina.ai/` for search, `https://r.jina.ai/` for reading pages). It bypasses scraper blocks that would stop a plain fetch.
+
 ## Architecture (Clean Architecture)
 
 Dependencies point inward only. ESLint (`no-restricted-imports` in `eslint.config.ts`) fails the build when a layer imports an outer one.

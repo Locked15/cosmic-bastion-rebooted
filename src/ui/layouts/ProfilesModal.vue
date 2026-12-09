@@ -12,6 +12,8 @@
     const rank = ref<DifficultyId>(profiles.defaultRank)
     // Personal relationships on duty: romance is off unless the officer accepts them.
     const romance = ref<'no' | 'yes'>('no')
+    // Explicit 18+ scenes: asked only when romance is accepted, off by default.
+    const adultContent = ref<'no' | 'yes'>('no')
     const creating = ref(false)
     const input = useTemplateRef<HTMLInputElement>('name-input')
 
@@ -40,13 +42,26 @@
         name.value = ''
         rank.value = profiles.defaultRank
         romance.value = 'no'
+        adultContent.value = 'no'
         creating.value = true
     }
 
+    // Turning romance off withdraws the explicit-content answer with it.
+    watch(romance, (value) => {
+        if (value === 'no') adultContent.value = 'no'
+    })
+
     async function submit() {
-        if (await profiles.create(name.value, rank.value, romance.value === 'yes')) {
+        const accepted = await profiles.create(
+            name.value,
+            rank.value,
+            romance.value === 'yes',
+            adultContent.value === 'yes',
+        )
+        if (accepted) {
             name.value = ''
             romance.value = 'no'
+            adultContent.value = 'no'
             creating.value = false
         }
     }
@@ -150,6 +165,19 @@
                 <p class="profiles-modal__hint">
                     Касается только романтических линий. Репутация у экипажа учитывается всегда.
                 </p>
+                <template v-if="romance === 'yes'">
+                    <label class="profiles-modal__label" for="profile-adult">
+                        РАЗРЕШИТЬ ОТКРОВЕННЫЙ КОНТЕНТ (18+)?
+                    </label>
+                    <select id="profile-adult" v-model="adultContent" class="profiles-modal__input">
+                        <option value="no">Нет. Только чувственные сцены</option>
+                        <option value="yes">Да. Явные описания интимных сцен</option>
+                    </select>
+                    <p class="profiles-modal__hint">
+                        ⚠ ВНИМАНИЕ: сцены содержат откровенные описания сексуального характера.
+                        Выбор можно изменить в настройках в любой момент.
+                    </p>
+                </template>
                 <p v-if="profiles.hasLegacySaves" class="profiles-modal__note">
                     Найден прежний прогресс. Он будет перенесён в это личное дело.
                 </p>

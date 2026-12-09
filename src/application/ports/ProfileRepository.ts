@@ -10,6 +10,9 @@ export interface ProfileRecord {
     difficulty?: DifficultyId
     // Answer at registration: romance is available to this officer. Absent (old records): no.
     romance?: boolean
+    // Answer at registration (only asked when romance is accepted): explicit 18+ scenes are
+    // allowed for this officer. Absent (old records): no.
+    adultContent?: boolean
 }
 
 // Asynchronous persistence of profiles (IndexedDB in the browser, memory in tests).
