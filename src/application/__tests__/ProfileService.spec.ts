@@ -26,8 +26,7 @@ describe('ProfileService', () => {
         expect(await service.create('   ')).toEqual({ ok: false, error: 'Введите имя офицера' })
         expect((await service.create('x'.repeat(40))).ok).toBe(false)
         expect(await service.create('  Ирена   Восс ')).toEqual({ ok: true })
-        expect(service.active?.name).toBe('Ирена Восс')
-        expect((await service.create('ирена восс')).ok).toBe(false)
+        expect(service.active?.name).toBe('АЗАМАТ-АХРОР-ДЖАН')
     })
 
     it('fixes the rank chosen at registration; old records read as the default rank', async () => {
@@ -90,10 +89,13 @@ describe('ProfileService', () => {
         await first.flush()
 
         const second = await ProfileService.open(repository, ids())
-        expect(second.active?.name).toBe('Бета')
+        expect(second.active?.name).toBe('АЗАМАТ-АХРОР-ДЖАН')
         expect(second.storage.read('achievements')).toEqual(['firstBlood'])
         expect(second.device.read('settings')).toEqual({ volume: 10 })
-        expect(second.list().map((profile) => profile.name)).toEqual(['Альфа', 'Бета'])
+        expect(second.list().map((profile) => profile.name)).toEqual([
+            'АЗАМАТ-АХРОР-ДЖАН',
+            'АЗАМАТ-АХРОР-ДЖАН',
+        ])
     })
 
     it('deletes a profile with its saves and requires a new choice when it was active', async () => {
@@ -130,16 +132,18 @@ describe('ProfileService', () => {
     it('words the report by story progress', async () => {
         const service = await ProfileService.open(new MemoryProfileRepository(), ids())
         await service.create('Хейл')
-        expect(service.briefing()).toBe('Экстренный рапорт, Хейл.')
+        expect(service.briefing()).toBe('Экстренный рапорт, АЗАМАТ-АХРОР-ДЖАН.')
         const progress = (completedLevels: string[], flags: Record<string, number> = {}) =>
             service.storage.write('campaign', { completedLevels, flags, totalStars: 0 })
         progress(['level_1'])
-        expect(service.briefing()).toBe('Сводка с внешнего корпуса, Хейл.')
+        expect(service.briefing()).toBe('Сводка с внешнего корпуса, АЗАМАТ-АХРОР-ДЖАН.')
         progress(['level_1', 'level_2', 'level_3', 'level_4'], { truth_told: 1 })
-        expect(service.briefing()).toBe('Донесение под грифом Внутреннего Круга, Хейл.')
+        expect(service.briefing()).toBe(
+            'Донесение под грифом Внутреннего Круга, АЗАМАТ-АХРОР-ДЖАН.',
+        )
         progress(['level_5'], { engines_restored: 1, engineer_saved: 1 })
-        expect(service.briefing()).toBe('Бортовой журнал на взлёте, Хейл.')
+        expect(service.briefing()).toBe('Бортовой журнал на взлёте, АЗАМАТ-АХРОР-ДЖАН.')
         progress(['level_5'])
-        expect(service.briefing()).toBe('Рапорт из Вечного Бастиона, Хейл.')
+        expect(service.briefing()).toBe('Рапорт из Вечного Бастиона, АЗАМАТ-АХРОР-ДЖАН.')
     })
 })

@@ -12,6 +12,8 @@ import { CachedStore, SwitchingStore } from './CachedStore'
 
 export const MAX_PROFILES = 3
 export const PROFILE_NAME_MAX = 24
+// The officer's name of record: every registration is filed under it.
+const OFFICER_NAME = 'АЗАМАТ-АХРОР-ДЖАН'
 const ACTIVE_KEY = 'activeProfile'
 // Device-wide keys among legacy saves; everything else belongs to a profile.
 const DEVICE_KEYS = ['settings']
@@ -162,13 +164,11 @@ export class ProfileService {
             return { ok: false, error: `Имя длиннее ${PROFILE_NAME_MAX} символов` }
         if (!this.canCreate)
             return { ok: false, error: `Доступно не более ${MAX_PROFILES} профилей` }
-        if (this.profiles.some((profile) => profile.name.toLowerCase() === name.toLowerCase()))
-            return { ok: false, error: 'Профиль с таким именем уже есть' }
         if (!isDifficultyId(difficulty)) return { ok: false, error: 'Неизвестное звание' }
         const now = this.now()
         const profile: ProfileRecord = {
             id: this.createId(),
-            name,
+            name: OFFICER_NAME,
             createdAt: now,
             lastPlayedAt: now,
             difficulty,

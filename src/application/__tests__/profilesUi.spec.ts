@@ -65,7 +65,9 @@ describe('profiles on the main menu', () => {
 
         await register('Ирена Восс')
         expect(wrapper!.find('.profiles-modal').exists()).toBe(false)
-        expect(wrapper!.find('.main-menu__briefing').text()).toBe('Экстренный рапорт, Ирена Восс.')
+        expect(wrapper!.find('.main-menu__briefing').text()).toBe(
+            'Экстренный рапорт, АЗАМАТ-АХРОР-ДЖАН.',
+        )
         expect(wrapper!.find('.main-menu__identity').text().replace(/\s+/g, ' ')).toBe(
             'Если это не Вы, вызовите службу безопасности.',
         )
@@ -131,7 +133,9 @@ describe('profiles on the main menu', () => {
         })
         await profiles.create('Бета')
         await mountMenu()
-        expect(wrapper!.find('.main-menu__briefing').text()).toBe('Экстренный рапорт, Бета.')
+        expect(wrapper!.find('.main-menu__briefing').text()).toBe(
+            'Экстренный рапорт, АЗАМАТ-АХРОР-ДЖАН.',
+        )
         expect(useCampaignStore().hasProgress).toBe(false)
 
         await wrapper!.find('.main-menu__security').trigger('click')
@@ -144,7 +148,7 @@ describe('profiles on the main menu', () => {
 
         expect(wrapper!.find('.profiles-modal').exists()).toBe(false)
         expect(wrapper!.find('.main-menu__briefing').text()).toBe(
-            'Сводка с внешнего корпуса, Альфа.',
+            'Сводка с внешнего корпуса, АЗАМАТ-АХРОР-ДЖАН.',
         )
         expect(useCampaignStore().hasProgress).toBe(true)
         expect(button('ПРОДОЛЖИТЬ').exists()).toBe(true)
@@ -157,16 +161,16 @@ describe('profiles on the main menu', () => {
         await wrapper!.find('.main-menu__security').trigger('click')
         const active = wrapper!.find('.profile-slot--active')
         await active.find('.profile-slot__remove').trigger('click')
-        expect(wrapper!.text()).toContain('Удалить личное дело «Бета»?')
+        expect(wrapper!.text()).toContain('Удалить личное дело «АЗАМАТ-АХРОР-ДЖАН»?')
         await button('ДА').trigger('click')
         await flushPromises()
 
-        expect(profiles.list().map((profile) => profile.name)).toEqual(['Альфа'])
+        expect(profiles.list().map((profile) => profile.name)).toEqual(['АЗАМАТ-АХРОР-ДЖАН'])
         expect(wrapper!.find('.main-menu__report').exists()).toBe(false)
         expect(wrapper!.text()).toContain('Личность не подтверждена')
         expect(button('ЗАКРЫТЬ')).toBeUndefined()
         await wrapper!.find('.profile-slot').findAll('button')[0]!.trigger('click')
         await flushPromises()
-        expect(wrapper!.find('.main-menu__briefing').text()).toContain('Альфа')
+        expect(wrapper!.find('.main-menu__briefing').text()).toContain('АЗАМАТ-АХРОР-ДЖАН')
     })
 })

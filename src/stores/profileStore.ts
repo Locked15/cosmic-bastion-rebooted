@@ -89,7 +89,9 @@ export const useProfileStore = defineStore('profiles', () => {
         if (created) {
             switched()
             dialogOpen.value = false
-            ui.notify(`${activeRank.value.label} ${activeName.value} зарегистрирован`)
+            ui.notify(
+                `${activeRank.value.label} ${activeName.value?.toUpperCase()} зарегистрирован`,
+            )
         }
         return created
     }

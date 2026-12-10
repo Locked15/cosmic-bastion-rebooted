@@ -20,7 +20,9 @@ async function register(page: Page, name = 'Испытатель') {
     await expect(page.getByRole('dialog')).toContainText('РЕГИСТРАЦИЯ ОФИЦЕРА')
     await page.getByLabel('ИМЯ ОФИЦЕРА:').fill(name)
     await page.getByRole('button', { name: 'ЗАРЕГИСТРИРОВАТЬ' }).click()
-    await expect(page.locator('.main-menu__briefing')).toHaveText(`Экстренный рапорт, ${name}.`)
+    await expect(page.locator('.main-menu__briefing')).toHaveText(
+        'Экстренный рапорт, АЗАМАТ-АХРОР-ДЖАН.',
+    )
 }
 
 // Writes campaign progress for the active profile straight into IndexedDB, then reloads.
