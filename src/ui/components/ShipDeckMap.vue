@@ -48,6 +48,8 @@
     }
 
     function onWheel(event: WheelEvent) {
+        // Without Ctrl the wheel scrolls the page; only Ctrl + wheel zooms the plan.
+        if (!event.ctrlKey) return
         const box = viewport.value?.getBoundingClientRect()
         if (!box) return
         event.preventDefault()
@@ -506,7 +508,7 @@
             <span v-if="facilities.length">
                 <i class="deck-map__key deck-map__key--facility" />служебное помещение
             </span>
-            <span>колесо — масштаб, перетаскивание — панорама</span>
+            <span>Ctrl + колесо — масштаб, перетаскивание — панорама</span>
         </figcaption>
     </figure>
 </template>
