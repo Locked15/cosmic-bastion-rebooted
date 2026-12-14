@@ -28,6 +28,14 @@ body {
     font-family: $font-main;
     line-height: 1.6;
     filter: brightness(var(--brightness));
+    // The game is a control panel, not a document: dragging must not select text.
+    user-select: none;
+}
+
+// Fields stay selectable so the officer's name can be read and corrected.
+input,
+textarea {
+    user-select: text;
 }
 
 button,

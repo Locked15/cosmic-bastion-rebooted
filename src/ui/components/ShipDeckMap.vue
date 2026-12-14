@@ -82,7 +82,8 @@
         if (!moved && Math.hypot(dx, dy) < 4) return
         if (!moved) viewport.value?.setPointerCapture(event.pointerId)
         moved = true
-        pan.value = clampPan({ x: drag.panX + dx / unitScale(), y: drag.panY + dy / unitScale() })
+        // The plan follows the pointer: dragging right slides the window left.
+        pan.value = clampPan({ x: drag.panX - dx / unitScale(), y: drag.panY - dy / unitScale() })
     }
 
     function onPointerUp(event: PointerEvent) {
